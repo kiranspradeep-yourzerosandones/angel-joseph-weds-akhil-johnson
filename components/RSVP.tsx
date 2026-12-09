@@ -35,7 +35,7 @@ Wishes: ${form.message}
 May your union be blessed with eternal love and happiness!`;
 
     // WhatsApp API URL
-    const phoneNumber = '919876543210'; // Replace with actual WhatsApp number
+    const phoneNumber = '918089353993'; // Replace with actual WhatsApp number
     const encodedMessage = encodeURIComponent(whatsappMessage);
     const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
 
