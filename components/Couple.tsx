@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import { motion } from 'framer-motion';
 
@@ -31,11 +32,14 @@ export default function Couple() {
             <div className="relative inline-block mb-8 group">
               <div className="absolute -inset-4 rounded-full bg-[#c9a86a]/10 blur-2xl group-hover:bg-[#c9a86a]/25 transition-all duration-700" />
               <div className="relative w-56 h-56 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-[#c9a86a]/40 shadow-xl mx-auto transition-transform duration-700 group-hover:scale-[1.03]">
-                <div className="w-full h-full bg-gradient-to-br from-[#e8c4b8] to-[#c9a86a]/30 flex items-center justify-center">
-                  <span className="font-display text-5xl tracking-[0.1em] text-[#6b1f2e]/70">
-                    A
-                  </span>
-                </div>
+                <Image
+                  src="/angel.jpeg"
+                  alt="Angel Joseph"
+                  fill
+                  sizes="(max-width: 768px) 224px, 256px"
+                  className="object-cover"
+                  priority
+                />
               </div>
               <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-[#fdf8f0] px-4 py-1 rounded-full border border-[#c9a86a]/40">
                 <span className="font-display text-[10px] tracking-[0.3em] text-[#6b1f2e]/70">
@@ -54,30 +58,24 @@ export default function Couple() {
                   Palliparambil House
                 </p>
                 <p className="text-xs tracking-[0.15em] text-[#6b1f2e]/60 uppercase font-light">
-                 KUMBALAM,Ernakulam
+                  Kumbalam, Ernakulam
                 </p>
               </div>
 
-              {/* Divider */}
               <div className="flex items-center gap-2 justify-center">
                 <div className="h-px w-8 bg-gradient-to-r from-transparent to-[#c9a86a]" />
                 <span className="text-[#c9a86a] text-xs">✦</span>
                 <div className="h-px w-8 bg-gradient-to-l from-transparent to-[#c9a86a]" />
               </div>
 
-              {/* Parents Info */}
               <div className="space-y-2">
                 <div>
                   <p className="text-[10px] tracking-[0.2em] text-[#6b1f2e]/50 uppercase mb-1">Father</p>
-                  <p className="font-display text-sm text-[#6b1f2e] tracking-[0.1em]">
-                    K.V Joseph
-                  </p>
+                  <p className="font-display text-sm text-[#6b1f2e] tracking-[0.1em]">K.V Joseph</p>
                 </div>
                 <div>
                   <p className="text-[10px] tracking-[0.2em] text-[#6b1f2e]/50 uppercase mb-1">Mother</p>
-                  <p className="font-display text-sm text-[#6b1f2e] tracking-[0.1em]">
-                    Annie Joseph
-                  </p>
+                  <p className="font-display text-sm text-[#6b1f2e] tracking-[0.1em]">Annie Joseph</p>
                 </div>
               </div>
             </div>
@@ -94,11 +92,14 @@ export default function Couple() {
             <div className="relative inline-block mb-8 group">
               <div className="absolute -inset-4 rounded-full bg-[#c9a86a]/10 blur-2xl group-hover:bg-[#c9a86a]/25 transition-all duration-700" />
               <div className="relative w-56 h-56 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-[#c9a86a]/40 shadow-xl mx-auto transition-transform duration-700 group-hover:scale-[1.03]">
-                <div className="w-full h-full bg-gradient-to-br from-[#c9a86a]/40 to-[#6b1f2e]/20 flex items-center justify-center">
-                  <span className="font-display text-5xl tracking-[0.1em] text-[#6b1f2e]/70">
-                    A
-                  </span>
-                </div>
+                <Image
+                  src="/akhil.jpeg"
+                  alt="Akhil Johnson"
+                  fill
+                  sizes="(max-width: 768px) 224px, 256px"
+                  className="object-cover"
+                  priority
+                />
               </div>
               <div className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-[#fdf8f0] px-4 py-1 rounded-full border border-[#c9a86a]/40">
                 <span className="font-display text-[10px] tracking-[0.3em] text-[#6b1f2e]/70">
@@ -117,30 +118,24 @@ export default function Couple() {
                   Moonjapilly House
                 </p>
                 <p className="text-xs tracking-[0.15em] text-[#6b1f2e]/60 uppercase font-light">
-                  Panorama Nagar Maradu
+                  Panorama Nagar, Maradu
                 </p>
               </div>
 
-              {/* Divider */}
               <div className="flex items-center gap-2 justify-center">
                 <div className="h-px w-8 bg-gradient-to-r from-transparent to-[#c9a86a]" />
                 <span className="text-[#c9a86a] text-xs">✦</span>
                 <div className="h-px w-8 bg-gradient-to-l from-transparent to-[#c9a86a]" />
               </div>
 
-              {/* Parents Info */}
               <div className="space-y-2">
                 <div>
                   <p className="text-[10px] tracking-[0.2em] text-[#6b1f2e]/50 uppercase mb-1">Father</p>
-                  <p className="font-display text-sm text-[#6b1f2e] tracking-[0.1em]">
-                    Johnson M F
-                  </p>
+                  <p className="font-display text-sm text-[#6b1f2e] tracking-[0.1em]">Johnson M F</p>
                 </div>
                 <div>
                   <p className="text-[10px] tracking-[0.2em] text-[#6b1f2e]/50 uppercase mb-1">Mother</p>
-                  <p className="font-display text-sm text-[#6b1f2e] tracking-[0.1em]">
-                    Betty Johnson
-                  </p>
+                  <p className="font-display text-sm text-[#6b1f2e] tracking-[0.1em]">Betty Johnson</p>
                 </div>
               </div>
             </div>
