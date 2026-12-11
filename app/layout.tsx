@@ -18,7 +18,7 @@ export const metadata: Metadata = {
       'Join us as we celebrate the union of two souls. Wedding on January 10th, 2027 at Little Flower Roman Catholic Church, Ernakulam.',
     images: [
       {
-        url: 'https://angel-weds-akhil.vercel.app/image10.jpeg',
+        url: 'https://angel-weds-akhil.vercel.app/image10.webp',
         width: 1200,
         height: 630,
         alt: 'Angel Joseph & Akhil Johnson Wedding Invitation',
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     title: 'Angel Joseph & Akhil Johnson | Wedding Invitation',
     description:
       'Join us for a divine celebration of love and union on January 10th, 2027.',
-    images: ['https://angel-weds-akhil.vercel.app/image10.jpeg'],
+    images: ['https://angel-weds-akhil.vercel.app/image10.webp'],
   },
   metadataBase: new URL('https://angel-weds-akhil.vercel.app'),
   robots: 'index, follow',

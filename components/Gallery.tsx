@@ -11,19 +11,19 @@ interface Photo {
 
 const photos: Photo[] = [
   { 
-    src: '/image6.jpeg',
+    src: '/image6.webp',
     gradient: 'from-[#e8c4b8] to-[#c9a86a]/50' 
   },
   { 
-    src: '/image8.jpeg',
+    src: '/image8.webp',
     gradient: 'from-[#c9a86a]/50 to-[#6b1f2e]/30' 
   },
   { 
-    src: '/image7.jpeg',
+    src: '/image7.webp',
     gradient: 'from-[#6b1f2e]/25 to-[#e8c4b8]' 
   },
   { 
-    src: '/image9.jpeg',
+    src: '/image9.webp',
     gradient: 'from-[#e8c4b8]/60 to-[#6b1f2e]/20' 
   },
 ];

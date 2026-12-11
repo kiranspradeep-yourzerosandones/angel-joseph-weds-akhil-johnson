@@ -33,7 +33,7 @@ export default function Couple() {
               <div className="absolute -inset-4 rounded-full bg-[#c9a86a]/10 blur-2xl group-hover:bg-[#c9a86a]/25 transition-all duration-700" />
               <div className="relative w-56 h-56 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-[#c9a86a]/40 shadow-xl mx-auto transition-transform duration-700 group-hover:scale-[1.03]">
                 <Image
-                  src="/angel.jpeg"
+                  src="/angel1.webp"
                   alt="Angel Joseph"
                   fill
                   sizes="(max-width: 768px) 224px, 256px"
@@ -93,7 +93,7 @@ export default function Couple() {
               <div className="absolute -inset-4 rounded-full bg-[#c9a86a]/10 blur-2xl group-hover:bg-[#c9a86a]/25 transition-all duration-700" />
               <div className="relative w-56 h-56 md:w-64 md:h-64 rounded-full overflow-hidden border-4 border-[#c9a86a]/40 shadow-xl mx-auto transition-transform duration-700 group-hover:scale-[1.03]">
                 <Image
-                  src="/akhil.jpeg"
+                  src="/akhil1.webp"
                   alt="Akhil Johnson"
                   fill
                   sizes="(max-width: 768px) 224px, 256px"
