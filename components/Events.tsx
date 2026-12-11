@@ -18,7 +18,7 @@ const events: WeddingEvent[] = [
   {
     title: 'Holy Matrimony',
     malayalam: 'വിവാഹം',
-  date: 'january 10, 2027',
+    date: 'January 10, 2027',
     time: '4:00 PM',
     venue: 'Little Flower Roman Catholic Church',
     address: 'Ernakulam, Kerala',
@@ -30,7 +30,7 @@ const events: WeddingEvent[] = [
   {
     title: 'Reception',
     malayalam: 'സൽക്കാരം',
-    date: 'january 10, 2027',
+    date: 'January 10, 2027',
     time: '4:00 PM',
     venue: 'VIHARA BY CMK MARADU ERNAKULAM',
     address: 'Ernakulam, Kerala',
@@ -46,7 +46,7 @@ export default function Events() {
   return (
     <section
       ref={ref}
-      className="py-32 md:py-44 px-6 bg-gradient-to-b from-[#f5e6d0] to-[#fdf8f0]"
+      className="cv-auto py-32 md:py-44 px-6 bg-gradient-to-b from-[#f5e6d0] to-[#fdf8f0]"
     >
       <div className="max-w-5xl mx-auto">
         <div className="text-center mb-20">
@@ -61,72 +61,60 @@ export default function Events() {
 
         <div className="space-y-8">
           {events.map((event, i) => (
-            <div
-              key={event.title}
-              className={`reveal reveal-delay-${i + 1} group relative bg-[#fdf8f0]/80 backdrop-blur-sm border border-[#c9a86a]/30 rounded-2xl p-8 md:p-10 hover:border-[#c9a86a]/70 transition-all duration-700 hover:shadow-2xl hover:-translate-y-1 ${
-                event.featured ? 'md:scale-[1.02] ring-1 ring-[#c9a86a]/20' : ''
-              }`}
-            >
-              <div className="grid md:grid-cols-[auto_1fr_auto] gap-6 md:gap-10 items-center">
-                <div className="flex md:flex-col items-center gap-4 md:gap-2">
-                  <div className="w-16 h-16 rounded-full bg-[#6b1f2e]/5 border border-[#c9a86a]/40 flex items-center justify-center text-2xl transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6">
-                    {event.icon}
+            // Outer wrapper = reveal animation. Inner card = hover effects (kept separate so they don't fight)
+            <div key={event.title} className={`reveal reveal-delay-${i + 1}`}>
+              <article
+                className={`group relative rounded-2xl border border-[#c9a86a]/30 bg-[#fdf8f0]/95 md:bg-[#fdf8f0]/80 md:backdrop-blur-sm p-8 md:p-10 transition-[box-shadow,translate,border-color] duration-500 hover:border-[#c9a86a]/70 hover:shadow-2xl hover:-translate-y-1 ${
+                  event.featured ? 'md:scale-[1.02] ring-1 ring-[#c9a86a]/20' : ''
+                }`}
+              >
+                <div className="grid md:grid-cols-[auto_1fr_auto] gap-6 md:gap-10 items-center">
+                  <div className="flex md:flex-col items-center justify-center gap-4 md:gap-2">
+                    <div className="w-16 h-16 rounded-full bg-[#6b1f2e]/5 border border-[#c9a86a]/40 flex items-center justify-center text-2xl transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6">
+                      {event.icon}
+                    </div>
+                  </div>
+
+                  <div className="text-center md:text-left">
+                    <h3 className="font-display text-lg md:text-xl tracking-[0.3em] uppercase text-[#6b1f2e] mb-3">
+                      {event.title}
+                    </h3>
+                    <p className="font-mal text-xl md:text-2xl text-[#c9a86a] mb-3">{event.malayalam}</p>
+                    <p className="text-lg text-[#3a2a1f]/80">{event.venue}</p>
+                    <p className="text-sm italic text-[#3a2a1f]/60">{event.address}</p>
+
+                    <a
+                      href={event.mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-full border border-[#c9a86a]/60 text-[#6b1f2e] hover:bg-[#c9a86a]/15 transition-[background-color,scale] duration-300 hover:scale-[1.03] active:scale-95"
+                    >
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.8}
+                          d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                        />
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth={1.8}
+                          d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                        />
+                      </svg>
+                      <span className="font-display text-[10px] tracking-[0.25em] uppercase">View on Map</span>
+                    </a>
+                  </div>
+
+                  <div className="text-center md:text-right border-t md:border-t-0 md:border-l border-[#c9a86a]/30 pt-4 md:pt-0 md:pl-8">
+                    <p className="font-display text-sm tracking-[0.2em] text-[#6b1f2e] mb-1 uppercase">
+                      {event.date}
+                    </p>
+                    <p className="font-display text-[#c9a86a] text-base tracking-[0.15em]">{event.time}</p>
                   </div>
                 </div>
-
-                <div className="text-center md:text-left">
-                  <h3 className="font-display text-lg md:text-xl tracking-[0.3em] uppercase text-[#6b1f2e] mb-3">
-                    {event.title}
-                  </h3>
-                  <p className="font-mal text-xl md:text-2xl text-[#c9a86a] mb-3">
-                    {event.malayalam}
-                  </p>
-                  <p className="text-lg text-[#3a2a1f]/80">{event.venue}</p>
-                  <p className="text-sm italic text-[#3a2a1f]/60">
-                    {event.address}
-                  </p>
-
-                  {/* View on Map button — opens the exact pinned location */}
-                  <a
-                    href={event.mapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-full border border-[#c9a86a]/60 text-[#6b1f2e] hover:bg-[#c9a86a]/15 transition-all duration-500 hover:scale-[1.03]"
-                  >
-                    <svg
-                      className="w-3.5 h-3.5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.8}
-                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={1.8}
-                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                    </svg>
-                    <span className="font-display text-[10px] tracking-[0.25em] uppercase">
-                      View on Map
-                    </span>
-                  </a>
-                </div>
-
-                <div className="text-center md:text-right border-t md:border-t-0 md:border-l border-[#c9a86a]/30 pt-4 md:pt-0 md:pl-8">
-                  <p className="font-display text-sm tracking-[0.2em] text-[#6b1f2e] mb-1 uppercase">
-                    {event.date}
-                  </p>
-                  <p className="font-display text-[#c9a86a] text-base tracking-[0.15em]">
-                    {event.time}
-                  </p>
-                </div>
-              </div>
+              </article>
             </div>
           ))}
         </div>

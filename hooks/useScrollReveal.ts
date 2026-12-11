@@ -2,41 +2,39 @@
 
 import { useEffect, useRef } from 'react';
 
-interface ScrollRevealOptions {
-  threshold?: number;
-  rootMargin?: string;
-}
+const SELECTOR = '.reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-blur';
 
-export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
-  options: ScrollRevealOptions = {}
-) {
-  const ref = useRef<T | null>(null);
-  const { threshold = 0.15, rootMargin = '0px 0px -60px 0px' } = options;
+export function useScrollReveal<T extends HTMLElement = HTMLElement>() {
+  const ref = useRef<T>(null);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
+    const root = ref.current;
+    if (!root) return;
 
-    const observer = new IntersectionObserver(
-      (entries: IntersectionObserverEntry[]) => {
-        entries.forEach((entry) => {
+    const targets = Array.from(root.querySelectorAll<HTMLElement>(SELECTOR));
+    const show = (el: Element) => el.classList.add('visible');
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || typeof IntersectionObserver === 'undefined') {
+      targets.forEach(show);
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
           if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
+            show(entry.target);
+            io.unobserve(entry.target);
           }
-        });
+        }
       },
-      { threshold, rootMargin }
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
     );
 
-    const selector =
-      '.reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-blur';
-    const children = el.querySelectorAll<HTMLElement>(selector);
-    children.forEach((child) => observer.observe(child));
-
-    if (el.matches(selector)) observer.observe(el);
-
-    return () => observer.disconnect();
-  }, [threshold, rootMargin]);
+    targets.forEach((t) => io.observe(t));
+    return () => io.disconnect();
+  }, []);
 
   return ref;
 }

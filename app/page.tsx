@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import dynamic from 'next/dynamic';
+import { motion } from 'framer-motion';
 
 import Loader from '@/components/Loader';
 import MusicPlayer from '@/components/MusicPlayer';
@@ -11,15 +12,28 @@ import ScrollProgressBar from '@/components/ScrollProgressBar';
 import Hero from '@/components/Hero';
 import BibleVerse from '@/components/BibleVerse';
 import Couple from '@/components/Couple';
-import Countdown from '@/components/Countdown';
-import Events from '@/components/Events';
-import Gallery from '@/components/Gallery';
-import RSVP from '@/components/RSVP';
-import Footer from '@/components/Footer';
-import Location from '@/components/Location';
+
+const Countdown = dynamic(() => import('@/components/Countdown'));
+const Events = dynamic(() => import('@/components/Events'));
+const Gallery = dynamic(() => import('@/components/Gallery'));
+const RSVP = dynamic(() => import('@/components/RSVP'));
+const Footer = dynamic(() => import('@/components/Footer'));
 
 export default function Home() {
   const [loading, setLoading] = useState<boolean>(true);
+
+  // Warm the below-the-fold chunks while the loader is on screen
+  useEffect(() => {
+    const preload = () => {
+      import('@/components/Countdown');
+      import('@/components/Events');
+      import('@/components/Gallery');
+      import('@/components/RSVP');
+      import('@/components/Footer');
+    };
+    if ('requestIdleCallback' in window) window.requestIdleCallback(preload);
+    else setTimeout(preload, 500);
+  }, []);
 
   // Lock scroll during loading
   useEffect(() => {
@@ -36,28 +50,26 @@ export default function Home() {
     <>
       {loading && <Loader onComplete={() => setLoading(false)} />}
 
-      <AnimatePresence>
-        {!loading && (
-          <motion.main
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <ScrollProgressBar />
-            <FallingPetals count={14} />
-            <MusicPlayer autoPlay />
+      {!loading && (
+        <motion.main
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <ScrollProgressBar />
+          <FallingPetals count={14} mobileCount={7} />
+          <MusicPlayer autoPlay />
 
-            <Hero />
-            <BibleVerse />
-            <Couple />
-            <Countdown />
-            <Events />
-            <Gallery />
-            <RSVP />
-            <Footer />
-          </motion.main>
-        )}
-      </AnimatePresence>
+          <Hero />
+          <BibleVerse />
+          <Couple />
+          <Countdown />
+          <Events />
+          <Gallery />
+          <RSVP />
+          <Footer />
+        </motion.main>
+      )}
     </>
   );
 }

@@ -3,17 +3,20 @@
 import { useEffect, useState, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
+type Petal = {
+  id: number;
+  left: string;
+  delay: number;
+  duration: number;
+  rotation: number;
+  size: number;
+};
+
 export default function Hero() {
   const [loaded, setLoaded] = useState<boolean>(false);
-  const [petals, setPetals] = useState<Array<{
-    id: number;
-    left: string;
-    delay: number;
-    duration: number;
-    rotation: number;
-    size: number;
-  }>>([]);
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [petals, setPetals] = useState<Petal[]>([]);
+  const [parallax, setParallax] = useState<boolean>(false);
+  const containerRef = useRef<HTMLElement | null>(null);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -30,24 +33,42 @@ export default function Hero() {
     return () => clearTimeout(t);
   }, []);
 
+  // Device-aware setup: fewer petals on phones, parallax only on desktop
   useEffect(() => {
-    const newPetals = [...Array(12)].map((_, i) => ({
-      id: i,
-      left: `${Math.random() * 100}%`,
-      delay: Math.random() * 8,
-      duration: Math.random() * 6 + 8,
-      rotation: Math.random() * 360,
-      size: Math.random() * 8 + 8,
-    }));
-    setPetals(newPetals);
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    setParallax(!isMobile && !reduceMotion);
+
+    const count = reduceMotion ? 0 : isMobile ? 6 : 10;
+    setPetals(
+      Array.from({ length: count }, (_, i) => ({
+        id: i,
+        left: `${Math.random() * 100}%`,
+        delay: Math.random() * 8,
+        duration: Math.random() * 6 + 9,
+        rotation: Math.random() * 360,
+        size: Math.random() * 8 + 8,
+      }))
+    );
   }, []);
 
-  // ✅ Hero tap - ONLY plays music (won't stop it)
+  // Pause all CSS animations when the hero is off-screen
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => el.classList.toggle('hero-paused', !entry.isIntersecting),
+      { threshold: 0 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Hero tap - ONLY plays music (won't stop it)
   const handleHeroTap = () => {
     const audio = document.querySelector('audio') as HTMLAudioElement | null;
     if (!audio) return;
-    
-    // Only play if paused, don't toggle
     if (audio.paused) {
       audio.volume = 0.4;
       audio.play().catch((err) => console.log('Play blocked:', err));
@@ -60,80 +81,62 @@ export default function Hero() {
       className="relative min-h-screen flex items-center justify-center overflow-hidden cursor-pointer"
       onClick={handleHeroTap}
     >
-      {/* Premium gradient background */}
+      {/* Premium gradient background (parallax on desktop only) */}
       <motion.div
-        style={{
-          y: y1,
-          scale: scale,
-        }}
+        style={parallax ? { y: y1, scale } : undefined}
         className="absolute inset-0 bg-gradient-to-b from-[#fdf8f0] via-[#faf4ed] to-[#f5ebe2]"
       />
 
-      {/* Soft atmospheric glows */}
+      {/* Soft atmospheric glows (radial gradients instead of huge box-shadows) */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          className="absolute top-[12%] left-[5%] w-[580px] h-[580px] rounded-full"
+        <div
+          className="hero-glow absolute top-[8%] left-[-5%] w-[420px] h-[420px] md:top-[5%] md:left-[0%] md:w-[800px] md:h-[800px] rounded-full"
           style={{
-            boxShadow: '0 0 200px 100px rgba(201, 168, 106, 0.15)',
+            background:
+              'radial-gradient(circle, rgba(201,168,106,0.28) 0%, rgba(201,168,106,0) 70%)',
+            animationDuration: '8s',
           }}
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.4, 0.6, 0.4],
-          }}
-          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
         />
-
-        <motion.div
-          className="absolute bottom-[5%] right-[3%] w-[520px] h-[520px] rounded-full"
+        <div
+          className="hero-glow absolute bottom-[0%] right-[-8%] w-[380px] h-[380px] md:bottom-[-2%] md:right-[-2%] md:w-[720px] md:h-[720px] rounded-full"
           style={{
-            boxShadow: '0 0 180px 90px rgba(232, 207, 156, 0.12)',
+            background:
+              'radial-gradient(circle, rgba(232,207,156,0.26) 0%, rgba(232,207,156,0) 70%)',
+            animationDuration: '9s',
+            animationDelay: '1s',
           }}
-          animate={{
-            scale: [1.1, 0.9, 1.1],
-            opacity: [0.35, 0.55, 0.35],
-          }}
-          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
         />
-
-        <motion.div
-          className="absolute top-1/2 right-[10%] w-[400px] h-[400px] rounded-full"
+        <div
+          className="hero-glow hidden md:block absolute top-1/2 right-[5%] w-[560px] h-[560px] rounded-full"
           style={{
-            boxShadow: '0 0 150px 75px rgba(107, 31, 46, 0.08)',
+            background:
+              'radial-gradient(circle, rgba(107,31,46,0.14) 0%, rgba(107,31,46,0) 70%)',
+            animationDuration: '10s',
+            animationDelay: '2s',
           }}
-          animate={{
-            scale: [0.95, 1.15, 0.95],
-            opacity: [0.2, 0.4, 0.2],
-          }}
-          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
         />
       </div>
 
       {/* Decorative ornaments */}
-      <motion.svg
-        className="absolute top-[8%] right-[8%] w-24 h-24 text-[#c9a86a]/30 pointer-events-none"
+      <svg
+        className="hero-spin absolute top-[8%] right-[8%] w-24 h-24 text-[#c9a86a]/30 pointer-events-none"
         viewBox="0 0 100 100"
         fill="none"
         stroke="currentColor"
         strokeWidth="0.8"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
-        style={{ willChange: 'transform' }}
       >
         <path d="M50 10 L50 90 M10 50 L90 50" strokeLinecap="round" />
         <circle cx="50" cy="50" r="8" fill="currentColor" opacity="0.6" />
         <circle cx="50" cy="50" r="15" fill="none" />
         <circle cx="50" cy="50" r="22" fill="none" opacity="0.5" />
-      </motion.svg>
+      </svg>
 
-      <motion.svg
-        className="absolute bottom-[6%] left-[6%] w-32 h-32 text-[#c9a86a]/20 pointer-events-none"
+      <svg
+        className="hero-spin-rev absolute bottom-[6%] left-[6%] w-32 h-32 text-[#c9a86a]/20 pointer-events-none"
         viewBox="0 0 100 100"
         fill="none"
         stroke="currentColor"
         strokeWidth="0.6"
-        animate={{ rotate: -360 }}
-        transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-        style={{ willChange: 'transform' }}
       >
         {Array.from({ length: 12 }).map((_, i) => (
           <line
@@ -147,38 +150,31 @@ export default function Hero() {
           />
         ))}
         <circle cx="50" cy="50" r="6" fill="currentColor" opacity="0.5" />
-      </motion.svg>
+      </svg>
 
-      {/* Falling petals */}
+      {/* Falling petals (pure CSS animation, GPU accelerated) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         {petals.map((petal) => (
-          <motion.div
+          <div
             key={petal.id}
-            className="absolute -top-8"
-            style={{ left: petal.left, willChange: 'transform' }}
-            animate={{
-              y: ['0vh', '110vh'],
-              rotate: [petal.rotation, petal.rotation + 360],
-              x: [0, 25, -25, 0],
-            }}
-            transition={{
-              duration: petal.duration,
-              repeat: Infinity,
-              delay: petal.delay,
-              ease: 'linear',
-            }}
+            className="hero-petal absolute -top-8"
+            style={
+              {
+                left: petal.left,
+                '--rot': `${petal.rotation}deg`,
+                animationDuration: `${petal.duration}s`,
+                animationDelay: `${petal.delay}s`,
+              } as React.CSSProperties
+            }
           >
             <PetalSVG size={petal.size} />
-          </motion.div>
+          </div>
         ))}
       </div>
 
       {/* Main content */}
       <motion.div
-        style={{
-          y: y2,
-          opacity: opacity,
-        }}
+        style={parallax ? { y: y2, opacity } : { opacity }}
         className="relative z-10 text-center px-6 max-w-4xl"
       >
         {/* Top decorative line */}
@@ -189,7 +185,6 @@ export default function Hero() {
           className="mx-auto mb-8 h-px bg-gradient-to-r from-transparent via-[#c9a86a] to-transparent"
         />
 
-        {/* Subtitle */}
         <motion.p
           initial={{ opacity: 0, y: 15 }}
           animate={loaded ? { opacity: 1, y: 0 } : {}}
@@ -227,22 +222,16 @@ export default function Hero() {
             transition={{ duration: 0.8, delay: 1.0, ease: 'easeOut' }}
             className="flex items-center justify-center gap-6 my-6"
           >
-            <motion.span
-              className="h-px bg-gradient-to-r from-transparent to-[#c9a86a] w-12"
-              animate={loaded ? { opacity: [0.5, 1, 0.5], scaleX: [0.6, 1, 0.6] } : {}}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            />
-            <motion.span
-              className="font-display text-lg md:text-2xl tracking-[0.3em] text-[#c9a86a] font-light"
-              animate={loaded ? { opacity: [0.7, 1, 0.7] } : {}}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 0.2 }}
+            <span className="hero-line-pulse h-px bg-gradient-to-r from-transparent to-[#c9a86a] w-12" />
+            <span
+              className="hero-fade-pulse font-display text-lg md:text-2xl tracking-[0.3em] text-[#c9a86a] font-light"
+              style={{ animationDelay: '0.2s' }}
             >
               &amp;
-            </motion.span>
-            <motion.span
-              className="h-px bg-gradient-to-l from-transparent to-[#c9a86a] w-12"
-              animate={loaded ? { opacity: [0.5, 1, 0.5], scaleX: [0.6, 1, 0.6] } : {}}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
+            </span>
+            <span
+              className="hero-line-pulse h-px bg-gradient-to-l from-transparent to-[#c9a86a] w-12"
+              style={{ animationDelay: '0.4s' }}
             />
           </motion.div>
 
@@ -265,48 +254,35 @@ export default function Hero() {
           className="mt-12 space-y-3"
         >
           <div className="flex items-center justify-center gap-3">
-            <motion.span
-              className="h-px w-8 bg-gradient-to-r from-transparent to-[#c9a86a]"
-              animate={{ opacity: [0.5, 1, 0.5] }}
-              transition={{ duration: 3, repeat: Infinity }}
-            />
+            <span className="hero-fade-pulse h-px w-8 bg-gradient-to-r from-transparent to-[#c9a86a]" />
             <p className="font-display text-sm md:text-base tracking-[0.2em] text-[#3a2a1f] font-light">
               10 · JANUARY · 2027
             </p>
-            <motion.span
-              className="h-px w-8 bg-gradient-to-l from-transparent to-[#c9a86a]"
-              animate={{ opacity: [0.5, 1, 0.5] }}
-              transition={{ duration: 3, repeat: Infinity, delay: 0.2 }}
+            <span
+              className="hero-fade-pulse h-px w-8 bg-gradient-to-l from-transparent to-[#c9a86a]"
+              style={{ animationDelay: '0.2s' }}
             />
           </div>
 
-          <motion.p
-            className="font-display text-xs md:text-sm tracking-[0.35em] text-[#6b1f2e]/70 uppercase font-light"
-            animate={{ opacity: [0.7, 1, 0.7] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+          <p
+            className="hero-fade-pulse font-display text-xs md:text-sm tracking-[0.35em] text-[#6b1f2e]/70 uppercase font-light"
+            style={{ animationDuration: '4s' }}
           >
             Little Flower Roman Catholic Church · Ernakulam
-          </motion.p>
+          </p>
         </motion.div>
       </motion.div>
 
       {/* Scroll indicator */}
-      <motion.div
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 pointer-events-none"
-        animate={{ y: [0, 12, 0], opacity: [0.4, 0.8, 0.4] }}
-        transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ willChange: 'transform, opacity' }}
-      >
+      <div className="hero-scroll-hint absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 pointer-events-none">
         <p className="font-display text-[8px] tracking-[0.5em] text-[#c9a86a]/60 uppercase font-light">
           Scroll to explore
         </p>
-        <motion.svg
+        <svg
           className="w-4 h-6 text-[#c9a86a]/60"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 2.5, repeat: Infinity }}
         >
           <path
             strokeLinecap="round"
@@ -314,12 +290,12 @@ export default function Hero() {
             strokeWidth={1.2}
             d="M19 14l-7 7m0 0l-7-7m7 7V3"
           />
-        </motion.svg>
-      </motion.div>
+        </svg>
+      </div>
 
       {/* Bottom gradient overlay */}
-      <motion.div
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-32 pointer-events-none"
+      <div
+        className="absolute bottom-0 left-0 w-full h-32 pointer-events-none"
         style={{
           background: 'linear-gradient(to top, rgba(253, 248, 240, 0.8), transparent)',
         }}
@@ -358,208 +334,3 @@ function PetalSVG({ size = 12 }: { size?: number }) {
     </svg>
   );
 }
-
-// 'use client';
-
-// import { useEffect, useState } from 'react';
-// import { motion, useScroll, useTransform } from 'framer-motion';
-// import { useRef } from 'react';
-
-// export default function Hero() {
-//   const [loaded, setLoaded] = useState<boolean>(false);
-//   const containerRef = useRef<HTMLDivElement | null>(null);
-
-//   const { scrollYProgress } = useScroll({
-//     target: containerRef,
-//     offset: ['start start', 'end start'],
-//   });
-
-//   const y1 = useTransform(scrollYProgress, [0, 1], [0, 180]);
-//   const y2 = useTransform(scrollYProgress, [0, 1], [0, -80]);
-//   const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
-//   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
-
-//   useEffect(() => {
-//     const t = setTimeout(() => setLoaded(true), 100);
-//     return () => clearTimeout(t);
-//   }, []);
-
-//   return (
-//     <section
-//       ref={containerRef}
-//       className="relative min-h-screen flex items-center justify-center overflow-hidden paper-texture"
-//     >
-//       {/* Animated gradient background */}
-//       <motion.div
-//         style={{ y: y1, scale }}
-//         className="absolute inset-0 bg-gradient-to-b from-[#fdf8f0] via-[#faf0e0] to-[#f5e6d0]"
-//       />
-
-//       {/* Drifting glow orbs — always animated */}
-//       <div className="absolute inset-0 overflow-hidden">
-//         <div className="absolute top-[15%] left-[10%] w-[420px] h-[420px] rounded-full bg-[#c9a86a]/20 blur-[120px] drift" />
-//         <div className="absolute bottom-[10%] right-[8%] w-[380px] h-[380px] rounded-full bg-[#e8c4b8]/40 blur-[110px] drift" style={{ animationDelay: '4s' }} />
-//         <div className="absolute top-[40%] right-[25%] w-[300px] h-[300px] rounded-full bg-[#6b1f2e]/10 blur-[100px] drift" style={{ animationDelay: '8s' }} />
-//       </div>
-
-//       {/* Decorative slow-rotating mandala */}
-//       <svg
-//         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[720px] opacity-[0.06] slow-rotate"
-//         viewBox="0 0 200 200"
-//         fill="none"
-//         stroke="#6b1f2e"
-//         strokeWidth="0.3"
-//       >
-//         {Array.from({ length: 24 }).map((_, i) => (
-//           <ellipse
-//             key={i}
-//             cx="100"
-//             cy="100"
-//             rx="90"
-//             ry="30"
-//             transform={`rotate(${i * 15} 100 100)`}
-//           />
-//         ))}
-//       </svg>
-
-//       {/* Floating leaves — always animated */}
-//       <div className="absolute inset-0 pointer-events-none">
-//         {[
-//           { top: '10%', left: '8%', size: 64, delay: '0s', opacity: '0.3' },
-//           { top: '20%', right: '10%', size: 48, delay: '1s', opacity: '0.4' },
-//           { bottom: '18%', left: '12%', size: 56, delay: '2s', opacity: '0.25' },
-//           { bottom: '25%', right: '15%', size: 40, delay: '3s', opacity: '0.35' },
-//         ].map((l, i) => (
-//           <motion.svg
-//             key={i}
-//             className="absolute text-[#c9a86a] leaf-float"
-//             style={{
-//               ...(l as React.CSSProperties),
-//               width: l.size,
-//               height: l.size,
-//               opacity: Number(l.opacity),
-//               animationDelay: l.delay,
-//             }}
-//             viewBox="0 0 24 24"
-//             fill="currentColor"
-//             animate={{ y: [0, -14, 0], rotate: [0, 6, -4, 0] }}
-//             transition={{ duration: 6 + i, repeat: Infinity, ease: 'easeInOut' }}
-//           >
-//             <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z" />
-//           </motion.svg>
-//         ))}
-//       </div>
-
-//       {/* Content */}
-//       <motion.div
-//         style={{ y: y2, opacity }}
-//         className="relative z-10 text-center px-6 max-w-3xl"
-//       >
-//         <motion.p
-//           initial={{ opacity: 0, y: 20 }}
-//           animate={loaded ? { opacity: 1, y: 0 } : {}}
-//           transition={{ duration: 1, delay: 0.2 }}
-//           className="font-display text-xs md:text-sm tracking-[0.5em] text-[#6b1f2e]/70 uppercase mb-6"
-//         >
-//           Together with our families
-//         </motion.p>
-
-//         <motion.p
-//           initial={{ opacity: 0 }}
-//           animate={loaded ? { opacity: 1 } : {}}
-//           transition={{ duration: 1.2, delay: 0.5 }}
-//           className="text-[#6b1f2e]/60 text-sm italic mb-8"
-//         >
-//           ദൈവത്തിന്റെ അനുഗ്രഹത്തോടെ
-//         </motion.p>
-
-//         {/* Headings updated to match font-display, uppercase, tracking same as metadata */}
-//         <motion.h1
-//           initial={{ opacity: 0, y: 30 }}
-//           animate={loaded ? { opacity: 1, y: 0 } : {}}
-//           transition={{ duration: 1.4, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
-//           className="font-display text-3xl md:text-5xl tracking-[0.3em] uppercase text-[#6b1f2e] mb-4"
-//         >
-//           <motion.span
-//             animate={{ y: [0, -4, 0] }}
-//             transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-//             className="inline-block"
-//           >
-//             Angel
-//           </motion.span>
-//         </motion.h1>
-
-//         <motion.div
-//           initial={{ opacity: 0, scale: 0.6 }}
-//           animate={loaded ? { opacity: 1, scale: 1 } : {}}
-//           transition={{ duration: 1, delay: 1.1 }}
-//           className="flex items-center justify-center gap-4 my-2"
-//         >
-//           <motion.span
-//             className="w-16 h-px bg-[#c9a86a]"
-//             animate={{ scaleX: [0.6, 1, 0.6], opacity: [0.5, 1, 0.5] }}
-//             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-//           />
-//           <motion.span
-//             className="font-display text-lg md:text-xl tracking-[0.2em] text-[#c9a86a] heartbeat inline-block uppercase"
-//           >
-//             and
-//           </motion.span>
-//           <motion.span
-//             className="w-16 h-px bg-[#c9a86a]"
-//             animate={{ scaleX: [0.6, 1, 0.6], opacity: [0.5, 1, 0.5] }}
-//             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }}
-//           />
-//         </motion.div>
-
-//         {/* Headings updated to match font-display, uppercase, tracking same as metadata */}
-//         <motion.h1
-//           initial={{ opacity: 0, y: 30 }}
-//           animate={loaded ? { opacity: 1, y: 0 } : {}}
-//           transition={{ duration: 1.4, delay: 1.3, ease: [0.22, 1, 0.36, 1] }}
-//           className="font-display text-3xl md:text-5xl tracking-[0.3em] uppercase text-[#6b1f2e] mb-8"
-//         >
-//           <motion.span
-//             animate={{ y: [0, -4, 0] }}
-//             transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
-//             className="inline-block"
-//           >
-//             Akhil
-//           </motion.span>
-//         </motion.h1>
-
-//         <motion.div
-//           initial={{ opacity: 0, y: 20 }}
-//           animate={loaded ? { opacity: 1, y: 0 } : {}}
-//           transition={{ duration: 1.2, delay: 1.8 }}
-//         >
-//           <div className="gold-divider" />
-//           <motion.p
-//             className="font-display text-sm md:text-base tracking-[0.3em] text-[#3a2a1f]/80"
-//             animate={{ opacity: [0.7, 1, 0.7] }}
-//             transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-//           >
-//             14 · FEBRUARY · 2025
-//           </motion.p>
-//           <p className="font-display text-xs tracking-[0.4em] text-[#6b1f2e]/60 mt-2 uppercase">
-//             St. Mary&apos;s Cathedral · Kochi
-//           </p>
-//         </motion.div>
-//       </motion.div>
-
-//       {/* Scroll indicator */}
-//       <motion.div
-//         className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
-//         animate={{ y: [0, 8, 0], opacity: [0.5, 1, 0.5] }}
-//         transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-//       >
-//         <span className="font-display text-[9px] tracking-[0.4em] text-[#c9a86a] uppercase">
-//           Scroll
-//         </span>
-//         <svg className="w-5 h-5 text-[#c9a86a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-//           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-//         </svg>
-//       </motion.div>
-//     </section>
-//   );
-// }

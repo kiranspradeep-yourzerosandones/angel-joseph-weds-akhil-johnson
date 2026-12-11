@@ -1,7 +1,41 @@
-// app/layout.tsx
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import Script from 'next/script';
+import {
+  Cormorant_Garamond,
+  Great_Vibes,
+  Cinzel,
+  Noto_Serif_Malayalam,
+} from 'next/font/google';
 import './globals.css';
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['300', '400', '600'],
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-cormorant',
+});
+const vibes = Great_Vibes({
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  variable: '--font-vibes',
+});
+const cinzel = Cinzel({
+  subsets: ['latin'],
+  weight: ['400', '600'],
+  display: 'swap',
+  variable: '--font-cinzel',
+});
+const malayalam = Noto_Serif_Malayalam({
+  subsets: ['malayalam'],
+  display: 'swap',
+  variable: '--font-mal',
+});
+
+const SITE = 'https://angel-weds-akhil.vercel.app';
+const OG_IMAGE = `${SITE}/og-image.jpg`; // JPEG: WhatsApp/Facebook previews handle it best
 
 export const metadata: Metadata = {
   title: 'Angel Joseph & Akhil Johnson | Wedding Invitation',
@@ -11,14 +45,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_IN',
-    url: 'https://angel-weds-akhil.vercel.app',
+    url: SITE,
     siteName: 'Angel & Akhil Wedding',
     title: 'Angel Joseph & Akhil Johnson | Wedding Invitation',
     description:
       'Join us as we celebrate the union of two souls. Wedding on January 10th, 2027 at Little Flower Roman Catholic Church, Ernakulam.',
     images: [
       {
-        url: 'https://angel-weds-akhil.vercel.app/image10.webp',
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
         alt: 'Angel Joseph & Akhil Johnson Wedding Invitation',
@@ -29,16 +63,13 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Angel Joseph & Akhil Johnson | Wedding Invitation',
-    description:
-      'Join us for a divine celebration of love and union on January 10th, 2027.',
-    images: ['https://angel-weds-akhil.vercel.app/image10.webp'],
+    description: 'Join us for a divine celebration of love and union on January 10th, 2027.',
+    images: [OG_IMAGE],
   },
-  metadataBase: new URL('https://angel-weds-akhil.vercel.app'),
+  metadataBase: new URL(SITE),
   robots: 'index, follow',
   authors: [{ name: 'Angel Joseph & Akhil Johnson' }],
-  alternates: {
-    canonical: 'https://angel-weds-akhil.vercel.app',
-  },
+  alternates: { canonical: SITE },
 };
 
 export const viewport: Viewport = {
@@ -50,100 +81,71 @@ export const viewport: Viewport = {
   themeColor: '#6b1f2e',
 };
 
+const eventJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: 'Wedding of Angel Joseph & Akhil Johnson',
+  description: 'A Christian wedding celebration',
+  startDate: '2027-01-10T16:00:00+05:30',
+  endDate: '2027-01-10T23:59:00+05:30',
+  eventStatus: 'EventScheduled',
+  location: {
+    '@type': 'Place',
+    name: 'Little Flower Roman Catholic Church',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: 'Ernakulam',
+      addressLocality: 'Kochi',
+      addressRegion: 'Kerala',
+      postalCode: '682000',
+      addressCountry: 'IN',
+    },
+  },
+};
+
+/**
+ * Zoom blocking WITHOUT touchmove/touchend listeners (those make mobile scrolling laggy).
+ * Touch zoom is handled by CSS `touch-action` in globals.css + iOS `gesturestart` below.
+ * Desktop ctrl+wheel / ctrl +/- are only blocked on fine-pointer devices.
+ */
+const noZoomScript = `
+(function () {
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  if (window.matchMedia('(pointer: fine)').matches) {
+    window.addEventListener('wheel', function (e) {
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
+    }, { passive: false });
+    window.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].indexOf(e.key) !== -1) e.preventDefault();
+    });
+  }
+})();
+`;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${cormorant.variable} ${vibes.variable} ${cinzel.variable} ${malayalam.variable}`}
+    >
       <head>
         <link rel="icon" href="/favicon.ico" />
-        <meta charSet="utf-8" />
         <meta name="format-detection" content="telephone=no" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="Angel & Akhil Wedding" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-
-        {/* Schema.org structured data */}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'Event',
-              name: 'Wedding of Angel Joseph & Akhil Johnson',
-              description: 'A Christian wedding celebration',
-              startDate: '2027-01-10T16:00:00+05:30',
-              endDate: '2027-01-10T23:59:00+05:30',
-              eventStatus: 'EventScheduled',
-              location: {
-                '@type': 'Place',
-                name: 'Little Flower Roman Catholic Church',
-                address: {
-                  '@type': 'PostalAddress',
-                  streetAddress: 'Ernakulam',
-                  addressLocality: 'Kochi',
-                  addressRegion: 'Kerala',
-                  postalCode: '682000',
-                  addressCountry: 'IN',
-                },
-              },
-            }),
-          }}
-        />
-
-        {/* Prevent zoom, pinch, drag - Desktop */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              // ✅ Disable mouse wheel zoom (Desktop)
-              document.addEventListener('wheel', (e) => {
-                if (e.ctrlKey || e.metaKey) {
-                  e.preventDefault();
-                }
-              }, { passive: false });
-
-              // ✅ Disable keyboard zoom shortcuts
-              document.addEventListener('keydown', (e) => {
-                if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=' || e.keyCode === 107 || e.keyCode === 109 || e.keyCode === 187 || e.keyCode === 189)) {
-                  e.preventDefault();
-                }
-                // Ctrl+0 (reset zoom)
-                if ((e.ctrlKey || e.metaKey) && e.key === '0') {
-                  e.preventDefault();
-                }
-              });
-
-              // ✅ Disable pinch zoom (Mobile)
-              document.addEventListener('touchmove', (e) => {
-                if (e.touches.length > 1) {
-                  e.preventDefault();
-                }
-              }, { passive: false });
-
-              // ✅ Disable gesture zoom
-              document.addEventListener('gesturestart', (e) => {
-                e.preventDefault();
-              });
-
-              // ✅ Disable double-tap zoom
-              let lastTouchEnd = 0;
-              document.addEventListener('touchend', (e) => {
-                const now = new Date().getTime();
-                if (now - lastTouchEnd <= 300) {
-                  e.preventDefault();
-                }
-                lastTouchEnd = now;
-              }, false);
-
-              // ✅ Force zoom level to 100%
-              const meta = document.querySelector('meta[name="viewport"]');
-              if (meta) {
-                meta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
-              }
-            `,
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Script id="no-zoom" strategy="afterInteractive">
+          {noZoomScript}
+        </Script>
+      </body>
     </html>
   );
 }
