@@ -31,7 +31,7 @@ const events: WeddingEvent[] = [
     title: 'Reception',
     malayalam: 'സൽക്കാരം',
     date: 'January 10, 2027',
-    time: '4:00 PM',
+    time: '6:00 PM',
     venue: 'VIHARA BY CMK MARADU ERNAKULAM',
     address: 'Ernakulam, Kerala',
     icon: '🥂',
